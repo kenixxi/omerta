@@ -5,383 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OMERTA by KeniX: Spotify goes quiet when Discord talks</title>
 <meta name="description" content="OMERTA is a Windows app that turns Spotify down the moment someone speaks on Discord, then brings it back after the sentence. No delay on Discord.">
-<link rel="canonical" href="https://kenix.app/omerta/">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://kenix.app/omerta/">
-<meta property="og:title" content="OMERTA">
-<meta property="og:description" content="When someone talks, the music drops. Spotify and Discord, sorted, on Windows.">
-<meta property="og:image" content="https://kenix.app/omerta/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1c1f">
+<link rel="canonical" href="/omerta/">
+<meta property="og:title" content="OMERTA by KeniX: Spotify goes quiet when Discord talks"><meta property="og:description" content="OMERTA is a Windows app that turns Spotify down the moment someone speaks on Discord, then brings it back after the sentence. No delay on Discord."><meta property="og:type" content="website"><meta property="og:url" content="https://kenix.app/omerta/"><meta property="og:image" content="https://kenix.app/omerta/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1015">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>
-@font-face{font-family:Inter;src:url(inter-latin.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Inter;src:url(inter-latin-ext.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2113}
-/* Same font order as the app's own stylesheet. */
-:root{--f:'Segoe UI Variable Text','Segoe UI',Inter,sans-serif;--fd:'Segoe UI Variable Display','Segoe UI',Inter,sans-serif;
-  --text:#ececee;--muted:#8f9297;--dim:#5b5e64;--silver:#dde2e7;--ok:#46d39a;--soft:#a9adb3;--slab:#222529;
-  --line:rgba(255,255,255,.1);--glassline:rgba(255,255,255,.085);--gut:clamp(16px,4vw,56px)}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:24px;background:#1a1c1f}
-body{background:#1a1c1f;color:var(--text);font:400 17px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--silver);outline-offset:3px;border-radius:6px}
-.wrap{max-width:calc(1053px + 2*var(--gut));margin:0 auto;padding:0 var(--gut)}
-h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-.025em;text-wrap:balance}
-h1{font-size:clamp(38px,7.2vw,92px);line-height:1;letter-spacing:-.04em;padding-top:clamp(20px,3vw,40px)}
-h2{font-size:clamp(30px,4vw,48px);line-height:1.08;max-width:18ch}
-h3{font-size:21px;line-height:1.25;letter-spacing:-.012em}
-p{color:var(--soft);max-width:62ch;text-wrap:pretty}
-strong{color:var(--text);font-weight:600}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
-.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0}
-.top a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
-.top .name{font-weight:700;letter-spacing:.3em;gap:12px;font-size:16px}
-.top .name img{width:32px;height:32px}
-.top nav{display:flex;gap:26px;font-size:15px;color:var(--soft)}
-.top nav{align-items:center}.top .dl{padding:0 18px;border-radius:12px;background:var(--silver);color:#17191c;font-weight:600}.top nav a.dl:hover{color:#17191c;background:#fff}
-.top nav a:hover{color:var(--text)}
-.lead{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:end;justify-content:space-between;margin:24px 0 clamp(30px,4vw,48px)}
-.lead p{font-size:clamp(17px,1.5vw,19px);max-width:48ch}
-.talk{min-height:52px;padding:0 26px;border-radius:14px;font-weight:600;border:0;background:var(--silver);color:#17191c;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
-.talk:hover{background:#fff}.talk:active{transform:scale(.97)}
-
-/* ---------- the OMERTA window ---------- */
-.stage{position:relative}
-.stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(50% 45% at 62% 25%,rgba(255,255,255,.2),transparent),radial-gradient(40% 50% at 15% 85%,rgba(255,255,255,.1),transparent)}
-.win{position:relative;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 90px rgba(0,0,0,.5);background:radial-gradient(90% 100% at 70% -10%,rgba(255,255,255,.063),transparent),rgba(8,8,11,.6);backdrop-filter:blur(60px);-webkit-backdrop-filter:blur(60px);font:400 12px/1.35 var(--f);color:var(--text)}
-.win p{max-width:none;color:inherit}
-.bar{height:32px;display:flex;align-items:center;padding-left:10px;gap:8px;font-size:12px;background:rgba(0,0,0,.2)}
-.bar img{flex:none;width:16px;height:16px}.bar svg{margin-left:auto;display:block}
-.in{display:flex;height:788px}
-.side{width:232px;flex:none;background:rgba(0,0,0,.235);border-right:1px solid rgba(255,255,255,.063);padding:20px 14px 16px;display:flex;flex-direction:column;gap:4px}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
-.brand img{width:36px;height:36px}.brand b{display:block;font:700 15px/1.2 var(--fd);letter-spacing:5px}.brand span{font-size:11px;color:var(--dim)}
-.nb{height:40px;border:0;background:none;border-radius:10px;display:flex;align-items:center;gap:12px;padding-left:14px;font-size:13px;color:var(--muted);position:relative;text-align:left;width:100%}
-.nb:hover{background:rgba(255,255,255,.04)}
-.nb[aria-selected=true]{background:rgba(255,255,255,.08);color:var(--text);font-weight:600}
-.nb[aria-selected=true]::before{content:"";position:absolute;left:0;top:11px;width:3px;height:18px;border-radius:2px;background:var(--silver)}
-.win svg.g{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.card{background:linear-gradient(rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid var(--glassline);border-radius:18px}
-.master{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 14px}
-.master b{display:block;font-size:13px;font-weight:600}.master span{font-size:11px;color:var(--dim)}
-.pages{flex:1;min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
-.pg{padding:26px 28px 28px;display:flex;flex-direction:column;gap:12px}.pg[hidden]{display:none}
-.hd b{display:block;font:600 24px/1.25 var(--fd)}.hd span{font-size:11px;letter-spacing:.5px;color:var(--muted)}.hd{padding:0 0 8px 2px}
-.hero{height:268px;border-radius:22px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:linear-gradient(rgba(255,255,255,.086),rgba(255,255,255,.024));flex:none}
-.hero .gl{position:absolute;inset:0;background:radial-gradient(75% 200% at 88% 5%,#fff,transparent);opacity:.05}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
-.hero .t{position:absolute;left:24px;top:20px;right:110px;pointer-events:none}
-.hero .t b{display:block;font:600 26px/34px var(--fd)}.hero .t span{font-size:13px;color:var(--muted)}
-.ring{position:absolute;right:28px;top:26px;width:60px;height:60px;pointer-events:none}
-.ring svg{position:absolute;inset:-3px;width:66px;height:66px;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:18px 0 auto;text-align:center;font-size:15px;line-height:18px;font-weight:600}.ring span{position:absolute;top:36px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted)}
-.ft{position:absolute;left:24px;right:24px;bottom:14px;display:flex;gap:22px;font-size:11px;color:var(--muted);pointer-events:none}
-.ft i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(70,211,154,.35);display:inline-block;margin-right:6px}
-.ft em{font-style:normal;margin-left:auto;color:var(--dim)}
-.stats,.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-.stat{padding:13px 16px}.stat b{display:block;font:600 22px/1.25 var(--fd)}.stat span{color:var(--muted)}
-.sec{color:var(--dim);font-size:10px;font-weight:700;letter-spacing:2px;padding:6px 0 0 6px}
-.tile{display:flex;gap:12px;padding:14px 16px;align-items:flex-start;min-height:79px}
-.tile .tx{flex:1;min-width:0}.tile .tx button{background:none;border:0;text-align:left;font-size:14px;font-weight:600;display:block;line-height:1.35}.tile .tx p,.cd p{color:var(--muted);line-height:1.28;margin-top:2px;text-wrap:wrap}
-.bd{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.086);color:var(--muted)}
-.bd svg.g{width:22px;height:22px;stroke-width:2}.bd.on{background:linear-gradient(rgba(255,255,255,.157),rgba(255,255,255,.086));border-color:rgba(255,255,255,.2);color:var(--text)}
-.tg{width:46px;height:26px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.1);position:relative;flex:none}
-.tg::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:linear-gradient(#f0f3f5,#d7dadd);box-shadow:0 1.5px 0 rgba(0,0,0,.27);transition:transform .22s cubic-bezier(.34,1.5,.64,1)}
-.tg[aria-checked=true]{background:linear-gradient(#e4e8ec,#bcc4cc);border-color:rgba(255,255,255,.2)}
-.tg[aria-checked=true]::after{transform:translateX(20px);background:linear-gradient(#1a1b1e,#16171a)}
-.cd{padding:18px 20px}.cd .h{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.cd .h b{font-size:15px;font-weight:600;letter-spacing:.2px}
-.cd .b{padding-top:14px;display:flex;flex-direction:column;gap:12px}.cd .b[hidden]{display:none}
-.sl label{display:flex;justify-content:space-between;color:var(--muted)}.sl output{color:var(--text);font-weight:600}
-.hint{font-size:11px;color:var(--dim)}
-.sl input{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:none;display:block;margin:4px 0;cursor:pointer}
-.sl input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(228,233,238,.75) var(--p),rgba(255,255,255,.1) var(--p))}
-.sl input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(228,233,238,.75) var(--p),rgba(255,255,255,.1) var(--p))}
-.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#dcdce2)}
-.sl input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#dcdce2)}
-.ck{display:flex;gap:10px;align-items:center;color:var(--muted);cursor:pointer}.ck input{appearance:none;width:18px;height:18px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);flex:none}.ck input:checked{background:var(--silver)}
-.seg{display:flex;gap:3px;padding:3px;background:rgba(0,0,0,.275);border:1px solid rgba(255,255,255,.086);border-radius:10px;margin-top:6px}
-.seg button{flex:1;border:0;background:none;border-radius:7px;padding:6px 4px;color:var(--muted)}.seg button[aria-pressed=true]{background:rgba(255,255,255,.118);color:var(--text);font-weight:600}
-.gh{background:rgba(255,255,255,.06);border:1px solid var(--glassline);border-radius:10px;padding:8px 14px;font-weight:600;align-self:flex-start;white-space:nowrap}.gh:hover{background:rgba(255,255,255,.11)}
-.kt{border-spacing:0;color:var(--muted)}.kt td{padding:4px 12px 4px 4px}.kt b{color:var(--text);font-weight:600;background:rgba(255,255,255,.08);padding:2px 7px}
-.ar{display:flex;gap:8px;position:relative}.ar input{flex:1;min-width:0;background:rgba(0,0,0,.28);border:1px solid var(--glassline);border-radius:10px;padding:8px 10px}
-.mn{position:absolute;right:0;top:40px;z-index:5;background:#18181d;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px;min-width:180px}.mn[hidden]{display:none}.mn button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 14px;border-radius:6px}.mn button:hover{background:rgba(255,255,255,.07)}
-.rw{display:flex;justify-content:space-between;align-items:center;font-size:13px}
-.ln{border-top:1px solid rgba(255,255,255,.06)}
-.cap{margin-top:18px;font-size:15px;position:relative}
-.toast{position:fixed;z-index:50;width:320px;max-width:calc(100vw - 32px);display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(rgba(34,35,38,.94),rgba(20,21,23,.94));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.4);font:400 12px/1.4 var(--f);opacity:0;pointer-events:none;transition:opacity .25s}
-.toast.on{opacity:1}.toast .bd{width:44px;height:44px;color:#fff}.toast small{display:block;font-size:10px;font-weight:600;letter-spacing:1.2px;color:var(--muted)}.toast b{display:block;font-size:14px;font-weight:600}.toast span{color:var(--muted)}
-section{padding:clamp(76px,10vw,150px) 0 0}
-.why{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,6vw,96px)}
-.why p+p{margin-top:18px}
-.why .big{font-size:clamp(20px,2vw,25px);line-height:1.42;color:var(--text);letter-spacing:-.01em}
-
-.flow{margin-top:clamp(28px,4vw,52px)}
-.flow svg{width:100%;height:auto;display:block}
-.steps{list-style:none;display:grid;grid-template-columns:18fr 16fr 34fr 32fr;gap:0;margin-top:14px}
-.steps li{padding-right:26px}
-.steps b{display:block;font-weight:600;font-size:18px;line-height:1.3;margin-bottom:6px}
-.steps p{font-size:15.5px;line-height:1.5}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(28px,6vw,96px);margin-top:clamp(52px,6vw,84px)}
-.facts h3{margin-bottom:8px}
-
-.mods{margin-top:clamp(36px,5vw,64px)}
-.mods>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr) 92px;gap:8px 32px;padding:24px 0;border-top:1px solid var(--line);align-items:baseline}
-.mods dt{font-size:21px;font-weight:600;letter-spacing:-.012em}
-.mods dd p{font-size:16.5px}
-.mods .state{font-size:15px;color:var(--soft);text-align:right}
-.mods .state.on{color:var(--silver)}
-kbd{font:600 14px/1 var(--f);display:inline-block;padding:6px 9px;border-radius:7px;background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--text);white-space:nowrap}
-.keys{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:14px;font-size:15px;color:var(--soft);list-style:none}
-
-.get{margin-top:clamp(76px,10vw,150px);padding:clamp(60px,8vw,110px) 0;background:var(--slab);}
-.get .why{align-items:start}
-.get a.talk{display:inline-flex;align-items:center;text-decoration:none;margin-top:26px;touch-action:manipulation}
-.need{list-style:none}
-.need li{padding:16px 0;border-bottom:1px solid var(--line);color:var(--soft)}
-.need li:first-child{padding-top:0}
-footer{border-top:1px solid var(--line);padding:44px 0 56px;background:var(--slab)}
-.foot-in{display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
-.foot-in .name{display:inline-flex;align-items:center;gap:11px;font:700 16px/1.6 var(--f);letter-spacing:.3em;text-decoration:none}
-.foot-in .name img{width:28px;height:28px}
-.foot-links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var(--soft)}
-.foot-links a{text-decoration:none}.foot-links a:hover{color:var(--text)}
-.disclaimer{font-size:11.5px;color:var(--muted);margin-top:26px;max-width:70ch;line-height:1.6}
-@media(max-width:860px){
-  .why,.facts{grid-template-columns:1fr}
-  .flow svg{display:none}.steps{grid-template-columns:1fr;gap:22px}
-  .mods>div{grid-template-columns:1fr auto}.mods dd.what{grid-column:1/-1;grid-row:2}
-  .top nav a:not(:last-child){display:none}
-  .in{flex-direction:column;height:auto}
-  .side{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px;border-right:0;border-bottom:1px solid rgba(255,255,255,.063)}
-  .brand{margin:0;flex:1}.brand b{font-size:13px;letter-spacing:4px}
-  .master{order:1;margin:0;padding:0;border:0;background:none}.master div{display:none}
-  .navs{order:2;width:100%;display:flex;overflow-x:auto}.nb{width:auto;flex:1 0 auto;padding:0 10px;gap:7px}.nb[aria-selected=true]::before{display:none}
-  .pg{padding:14px 12px 18px}.tiles{grid-template-columns:1fr}.stat{padding:12px}.stat b{font-size:19px}
-  .ft em{display:none}.hero .t b{font-size:22px}.seg{flex-wrap:wrap}.seg button{flex:1 0 40%}.ar{flex-wrap:wrap}
-}
-@media(min-width:861px){.navs{display:contents}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast,.tg::after{transition:none}}
-</style>
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/app-page.css">
+<link rel="stylesheet" href="window.css">
+<link rel="modulepreload" href="/assets/js/three.min.js">
+<link rel="modulepreload" href="/assets/js/shelf.js">
+<link rel="modulepreload" href="/assets/js/textures.js">
 </head>
 <body>
-<div id="top"><div class="wrap">
-  <header class="top">
-    <a class="name" href="#top"><img src="icon-192.png" alt="" width="32" height="32">OMERTA</a>
-    <nav aria-label="Page"><a href="#how">How it works</a><a href="#modules">Modules</a><a href="/">kenix.app</a><a class="dl" href="https://github.com/kenixxi/omerta/releases/latest/download/OMERTA.exe">Download</a></nav>
-  </header>
-  <h1>Someone talks.<br>The music drops.</h1>
-  <div class="lead">
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top" data-go="0"><img src="icon-192.png" alt="" width="30" height="30">OMERTA</a>
+  <nav aria-label="Main"><a class="sm" href="#step-1" data-go="1">How it works</a><a class="sm" href="#modules">Modules</a><a href="/">kenix.app</a></nav>
+  <a class="btn" href="https://github.com/kenixxi/omerta/releases/latest/download/OMERTA.exe">Download</a>
+</div></header>
+<main>
+<div class="stage">
+  <div class="view" aria-hidden="true"><canvas id="shelf"></canvas></div>
+  <section class="stop lead" id="top" data-stop><div class="wrap"><div class="panel big">
+    <h1>Someone talks.<br>The music drops.</h1>
     <p>OMERTA turns Spotify down the moment a voice comes through on Discord, and brings it back when the sentence ends. Discord itself is never delayed.</p>
-    <button class="talk" id="talk" type="button">Hold to make someone talk</button>
-  </div>
-  <div class="stage"><div class="win" lang="en" id="win" role="group" aria-label="OMERTA app window, interactive demo">
+    <div class="acts"><a class="btn" href="https://github.com/kenixxi/omerta/releases/latest/download/OMERTA.exe">Download OMERTA.exe</a><button class="btn line" id="hold" type="button">Hold to make someone talk</button></div>
+    <div class="level" aria-hidden="true"><span>Spotify</span><i><b id="om-fill"></b></i><span id="om-pct">100%</span></div>
+    <p class="say" id="om-say" role="status">Nobody is talking. Music plays at your volume.</p>
+  </div></div></section>
+  <section class="stop" id="step-1" data-stop><div class="wrap"><div class="panel"><span class="num">40<small>ms</small></span><h2 style="font-size:clamp(30px,3.400vw,50px)">A voice starts</h2><p>Discord's level is checked every 4 ms. It has to stay loud for 40 ms, so a click doesn't count.</p></div></div></section><section class="stop" id="step-2" data-stop><div class="wrap"><div class="panel"><span class="num">12<small>%</small></span><h2 style="font-size:clamp(30px,3.400vw,50px)">Music drops</h2><p>Spotify falls to 12% of your volume in 8 ms.</p></div></div></section><section class="stop" id="step-3" data-stop><div class="wrap"><div class="panel"><span class="num">650<small>ms</small></span><h2 style="font-size:clamp(30px,3.400vw,50px)">It waits</h2><p>650 ms of silence has to pass first, so pauses between words don't make the music jump.</p></div></div></section><section class="stop" id="step-4" data-stop><div class="wrap"><div class="panel"><span class="num">450<small>ms</small></span><h2 style="font-size:clamp(30px,3.400vw,50px)">Music returns</h2><p>Back up over 450 ms, to the volume you had set.</p></div></div></section>
+</div>
+<nav class="rail" aria-label="From first word to first chorus"><div class="wrap"><svg preserveAspectRatio="none" viewBox="0 0 1200 230" aria-hidden="true">
+      <g stroke="rgba(255,255,255,.16)"><path d="M0 30V230M216 30V230M408 30V230M816 30V230"/></g>
+      <path d="M0 96C20 96 34 92 44 70S66 30 82 40s26 44 46 22 28-34 46-20 24 40 46 22 30-30 48-12 26 34 46 14 30-30 48-6 22 36 46 36H1200" fill="none" stroke="#ececee" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      <path d="M0 78H1200" stroke="rgba(255,255,255,.45)" stroke-dasharray="5 6"/>
+      <path d="M0 136H216L250 216H816L1140 136H1200V230H0Z" fill="rgba(221,226,231,.2)"/>
+      <path d="M0 136H216L250 216H816L1140 136H1200" fill="none" stroke="#dde2e7" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      
+    <g id="head"><path d="M0 0V230" stroke="#46D39A" stroke-width="2" vector-effect="non-scaling-stroke"/></g></svg><ol><li><a href="#step-1" data-go="1">A voice starts</a></li><li><a href="#step-2" data-go="2">Music drops</a></li><li><a href="#step-3" data-go="3">It waits</a></li><li><a href="#step-4" data-go="4">Music returns</a></li></ol></div></nav>
+<section class="after sect" id="app"><div class="wrap">
+  <div class="demohead"><div><h2>Click through the whole app</h2><p class="lede">OMERTA <span class="ver">2.3</span>, rebuilt in your browser. Drag the line to change the threshold, flip the switches, open every page.</p></div>
+  <button class="btn" id="talk" type="button">Hold to make someone talk</button></div>
+  <div class="win" lang="en" id="win" role="group" aria-label="OMERTA app window, interactive demo">
     <div class="bar" aria-hidden="true"><img src="icon-192.png" alt="">OMERTA<svg width="138" height="32" fill="none" stroke="#ececee"><path d="M18 16.500h10M64.500 11.500h9v9h-9zM110 11l10 10M120 11l-10 10"/></svg></div>
     <div class="in"><div class="side"><div class="brand"><img src="icon-192.png" alt=""><div><b>OMERTA</b><span>v2.3</span></div></div><div class="navs" id="navs" role="tablist" aria-label="OMERTA"></div><div class="master card"><div><b id="ml"></b><span id="ms"></span></div><button class="tg" type="button" role="switch" data-k="enabled" aria-label="OMERTA"></button></div></div>
     <div class="pages" id="pages" tabindex="0"></div></div>
-  </div></div>
-  <p class="cap">OMERTA 2.3, rebuilt in your browser to click through. Voices here are simulated. The app speaks English and Polish.</p>
-</div></div>
-<div class="toast" id="toast" aria-hidden="true"></div>
-
-<main>
-<section id="why"><div class="wrap why">
-  <h2>Why it exists</h2>
-  <div>
-    <p class="big">Loud music and voice chat don't mix. You hear half a sentence, ask "what?", and by then the fight is over.</p>
+  </div>
+  <p class="cap">Voices here are simulated. The app speaks English and Polish.</p>
+</div></section><div class="toast" id="toast" aria-hidden="true"></div>
+<section class="after sect alt" id="why"><div class="wrap split"><h2>Why it exists</h2><div class="prose"><p class="big">Loud music and voice chat don't mix. You hear half a sentence, ask "what?", and by then the fight is over.</p>
     <p>The usual fixes cost you something. Keep the music low and it stops being worth playing. Ride the volume slider and you're always a second late. Let an app delay the voice so it can react in time, and everyone you're talking to arrives late instead.</p>
     <p>OMERTA is built around one rule: <strong>music at full volume until someone speaks, and you still hear the whole sentence.</strong> The name is the code of silence. Here it applies to Spotify.</p>
-  </div>
-</div></section>
-
-<section id="how"><div class="wrap">
-  <h2>From first word to first chorus</h2>
-  <div class="flow">
-    <svg viewBox="0 0 1200 230" aria-hidden="true">
-      <g stroke="rgba(255,255,255,.16)"><path d="M0 30V230M216 30V230M408 30V230M816 30V230"/></g>
-      <path d="M0 96C20 96 34 92 44 70S66 30 82 40s26 44 46 22 28-34 46-20 24 40 46 22 30-30 48-12 26 34 46 14 30-30 48-6 22 36 46 36H1200" fill="none" stroke="#ececee" stroke-width="2.5"/>
-      <path d="M0 78H1200" stroke="rgba(255,255,255,.45)" stroke-dasharray="5 6"/>
-      <path d="M0 136H216L250 216H816L1140 136H1200V230H0Z" fill="rgba(221,226,231,.2)"/>
-      <path d="M0 136H216L250 216H816L1140 136H1200" fill="none" stroke="#dde2e7" stroke-width="2.5"/>
-      <g fill="#a9adb3"  font-size="15"><text x="1196" y="68" text-anchor="end">voice threshold</text><text x="1060" y="122">Spotify volume</text></g>
-    </svg>
-    <ol class="steps">
-      <li><b>A voice starts</b><p>Discord's level is checked every 4 ms. It has to stay loud for 40 ms, so a click doesn't count.</p></li>
-      <li><b>Music drops</b><p>Spotify falls to 12% of your volume in 8 ms.</p></li>
-      <li><b>It waits</b><p>650 ms of silence has to pass first, so pauses between words don't make the music jump.</p></li>
-      <li><b>Music returns</b><p>Back up over 450 ms, to the volume you had set.</p></li>
-    </ol>
-  </div>
-  <div class="facts">
-    <div><h3>It reads a meter, not your calls</h3><p>Windows already measures how loud every app is for the Volume Mixer. OMERTA reads that number. It never records or reroutes Discord, so there is nothing to slow down.</p></div>
-    <div><h3>It ignores steady noise</h3><p>Speech has gaps and a fan doesn't. OMERTA takes the quietest moment of the last two seconds as background noise, and the threshold moves up to stay 12 dB above it.</p></div>
-    <div><h3>Your volume stays yours</h3><p>It remembers the Spotify level you picked and always goes back to it. If the app crashes mid-sentence, the next start restores it.</p></div>
-    <div><h3>It doesn't read minds</h3><p>Anything loud from Discord counts, including its own mute and join sounds. Your own microphone doesn't: only what you hear does.</p></div>
-  </div>
-</div></section>
-
-<section id="modules"><div class="wrap">
-  <h2>Five modules, five switches</h2>
-  <dl class="mods">
+  </div></div></section>
+<section class="after sect" id="how"><div class="wrap"><h2>How it knows someone is talking</h2><div class="two"><div><h3>It reads a meter, not your calls</h3><p>Windows already measures how loud every app is for the Volume Mixer. OMERTA reads that number. It never records or reroutes Discord, so there is nothing to slow down.</p></div><div><h3>It ignores steady noise</h3><p>Speech has gaps and a fan doesn't. OMERTA takes the quietest moment of the last two seconds as background noise, and the threshold moves up to stay 12 dB above it.</p></div><div><h3>Your volume stays yours</h3><p>It remembers the Spotify level you picked and always goes back to it. If the app crashes mid-sentence, the next start restores it.</p></div><div><h3>It doesn't read minds</h3><p>Anything loud from Discord counts, including its own mute and join sounds. Your own microphone doesn't: only what you hear does.</p></div></div></div></section>
+<section class="after sect alt" id="modules"><div class="wrap"><h2>Five modules, five switches</h2><dl class="mods">
     <div><dt>Quiet when someone talks</dt><dd class="what"><p>The core. Spotify drops for voices on Discord and returns after the sentence.</p></dd><dd class="state on">On</dd></div>
     <div><dt>Pause for videos</dt><dd class="what"><p>When YouTube, Twitch or a film plays in your browser, Spotify pauses and resumes afterwards. Press play yourself and it leaves you alone.</p></dd><dd class="state">Off</dd></div>
     <div><dt>Now playing</dt><dd class="what"><p>A small glass notification with each new track, and when you change the volume with a hotkey. Stays hidden while a game or film is fullscreen.</p></dd><dd class="state on">On</dd></div>
     <div><dt>Music hotkeys</dt><dd class="what"><p>Control Spotify from anywhere, including borderless games. Hold <kbd>Ctrl</kbd> <kbd>Alt</kbd> and press:</p>
       <ul class="keys"><li><kbd>Space</kbd> play or pause</li><li><kbd aria-label="Left or right arrow">← →</kbd> change track</li><li><kbd aria-label="Up or down arrow">↑ ↓</kbd> volume by 5%</li><li><kbd>M</kbd> OMERTA on or off</li></ul></dd><dd class="state on">On</dd></div>
     <div><dt>Night mode</dt><dd class="what"><p>Between the hours you choose (11 pm to 7 am to start with), Spotify can't go above the level you choose (35%). It lifts by itself in the morning.</p></dd><dd class="state">Off</dd></div>
-  </dl>
-  <div class="facts">
-    <div><h3>Not only Discord and Spotify</h3><p>Those two are set from the start. The Apps tab lets you pick other programs to listen to, or to quiet down.</p></div>
-    <div><h3>Out of the way</h3><p>It can start with Windows and sit in the tray by the clock.</p></div>
-  </div>
-</div></section>
-
-<div class="get"><div class="wrap why">
-  <div><h2>Get OMERTA</h2><p style="margin-top:20px">Version 2.3, free. One file, nothing to install: download it and run it.</p><a class="talk" href="https://github.com/kenixxi/omerta/releases/latest/download/OMERTA.exe">Download OMERTA.exe</a></div>
+  </dl><div class="two"><div><h3>Not only Discord and Spotify</h3><p>Those two are set from the start. The Apps tab lets you pick other programs to listen to, or to quiet down.</p></div><div><h3>Out of the way</h3><p>It can start with Windows and sit in the tray by the clock.</p></div></div></div></section>
+<section class="after sect" id="get"><div class="wrap split">
+  <div><h2>Get OMERTA</h2><p class="lede">Version <span class="ver">2.3</span>, free. One file, nothing to install: download it and run it.</p><div class="acts" style="margin-top:28px"><a class="btn" href="https://github.com/kenixxi/omerta/releases/latest/download/OMERTA.exe">Download OMERTA.exe</a></div></div>
   <ul class="need">
     <li><strong>Windows</strong> with the Discord and Spotify desktop apps. The see-through window needs Windows 11.</li>
     <li><strong>Turn off Attenuation in Discord</strong> under Voice &amp; Video, or both apps will lower the music at once.</li>
     <li><strong>No account needed.</strong> OMERTA has no login, and your settings stay on your PC.</li>
   </ul>
-</div></div>
+</div></section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <div class="foot-in">
-      <a class="name" href="#top"><img src="icon-192.png" alt="" width="28" height="28">OMERTA</a>
-      <div class="foot-links">
-        <a href="#how">How it works</a>
-        <a href="#modules">Modules</a>
-        <a href="https://github.com/kenixxi/omerta">Source</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/">kenix.app</a>
-      </div>
-    </div>
-    <p class="disclaimer">OMERTA is an independent project and is not endorsed by Spotify or Discord. Spotify and Discord are trademarks or registered trademarks of their respective owners.</p>
-  </div>
-</footer>
-
-<script>
-(()=>{
-const $=id=>document.getElementById(id),$$=q=>[...document.querySelectorAll(q)];
-// values and timing rules come from omerta.py and KeniX's own settings
-const S={enabled:true,duck_enabled:true,pause_enabled:false,toast_enabled:true,hotkeys_enabled:true,night_enabled:false,thr:-25,min:40,lvl:12,hold:650,rel:450,pa:1.5,re:3,ts:4,nf:23,nt:7,nl:35,corner:'br',mods:'Ctrl + Alt',lang:'en'};
-// the app's own translation table
-const EN={"auto: szum na kanale, próg %d dB": "auto: channel noise, threshold %d dB", "próg  %d dB": "threshold  %d dB", "przeciągnij linię, żeby zmienić próg": "drag the line to change the threshold", "MUZYKA": "MUSIC", "Dwuklik: wartość domyślna": "Double-click: default value", "Cisza, gdy ktoś mówi": "Quiet when someone talks", "Spotify cichnie na głos z Discorda i wraca po zdaniu.": "Spotify ducks when Discord voice comes in and returns after the sentence.", "Pauza przy filmie": "Pause for videos", "Film albo stream w przeglądarce zatrzymuje muzykę.": "A video or stream in your browser pauses the music.", "Teraz gra": "Now playing", "Szklane powiadomienie z tytułem przy każdej zmianie utworu.": "A glass notification with the title on every track change.", "Skróty muzyki": "Music hotkeys", "Pauza, następny i głośność z klawiatury, też w grze.": "Pause, skip and volume from the keyboard, even in games.", "Tryb nocny": "Night mode", "Nocą Spotify nie przekroczy ustawionej głośności.": "At night Spotify stays below the volume you set.", "Przegląd": "Overview", "Moduły": "Modules", "Aplikacje": "Apps", "Program": "App", "Aktywny": "Active", "Wstrzymany": "Paused", "Wstrzymaj": "Pause", "Wznów": "Resume", "Zamknij": "Quit", "Pokaż OMERTA": "Show OMERTA", " (wstrzymany)": " (paused)", "%d z %d modułów": "%d of %d modules", "nic nie zmieniam": "changing nothing", "ściszeń dziś": "ducks today", "rozmów dziś": "talk time today", "twoja głośność Spotify": "your Spotify volume", "%d min": "%d min", "Każdy działa osobno. Włącz to, czego chcesz, resztę zostaw w spokoju.": "Each one works on its own. Turn on what you want and leave the rest alone.", "Spotify cichnie, kiedy na Discordzie pojawia się głos, i wraca po zdaniu. Dźwięk Discorda zostaje nietknięty i bez opóźnienia.": "Spotify ducks when someone speaks on Discord and comes back after the sentence. Discord audio stays untouched, with no added delay.", "Próg głosu": "Voice threshold", "Niżej łapie cichszych ludzi, wyżej ignoruje szumy. To samo co linia na wykresie.": "Lower catches quieter people, higher ignores noise. Same as the line on the graph.", "Odporność na trzaski": "Click resistance", "Ile dźwięk musi trwać, żeby liczył się jako głos. Wyżej = spokojniej, niżej = szybciej.": "How long a sound must last to count as voice. Higher = calmer, lower = faster.", "Muzyka podczas rozmowy": "Music while talking", "Przytrzymaj ciszę po słowach": "Hold quiet after words", "Powrót muzyki": "Music fade-back", "Automatyczny próg: sam podnosi się ponad stały szum na kanale": "Automatic threshold: rises above constant noise on the channel by itself", "Kiedy w przeglądarce gra dźwięk (YouTube, Twitch, film), Spotify staje, a po wszystkim rusza dalej. Jeśli sam puścisz muzykę, nie przeszkadza.": "When your browser plays sound (YouTube, Twitch, a film), Spotify stops and picks up again afterwards. If you start the music yourself, it stays out of the way.", "Pauzuj po": "Pause after", "Wznów po ciszy": "Resume after silence", "Przy każdej zmianie utworu w rogu ekranu na chwilę pojawia się szklane powiadomienie. Pokazuje też zmiany głośności ze skrótów.": "Every time the track changes, a glass notification briefly appears in a corner of the screen. It also shows volume changes from the hotkeys.", "Róg ekranu": "Screen corner", "Lewy górny": "Top left", "Prawy górny": "Top right", "Lewy dolny": "Bottom left", "Prawy dolny": "Bottom right", "Jak długo widać": "How long it stays", "Nie pokazuj, kiedy coś jest na pełnym ekranie (gra, film)": "Don't show when something is fullscreen (game, video)", "Pokaż przykład": "Show preview", "Działają w każdym programie, także w grze w oknie bez ramki. Sterują tylko Spotify.": "They work in every app, including games in borderless windowed mode. They only control Spotify.", "Klawisze modyfikujące": "Modifier keys", "Spacja": "Space", "pauza / graj": "pause / play", "następny utwór": "next track", "poprzedni utwór": "previous track", "głośniej o 5%": "volume up 5%", "ciszej o 5%": "volume down 5%", "OMERTA wł. / wył.": "OMERTA on / off", "Część skrótów zajął inny program (%s). Wybierz inne klawisze modyfikujące.": "Another app already uses some of these hotkeys (%s). Pick different modifier keys.", "W wybranych godzinach Spotify nie przekroczy ustawionej głośności. Rano wszystko wraca samo.": "During the hours you pick, Spotify won't go above the volume you set. In the morning everything goes back on its own.", "Od godziny": "From", "Do godziny": "Until", "Maksymalna głośność": "Maximum volume", "Skąd brać głos, co ściszać i które przeglądarki pauzują muzykę.": "Where voice comes from, what to duck and which browsers pause the music.", "Skąd głos": "Voice from", "Program słucha tych aplikacji. Domyślnie Discord we wszystkich wersjach.": "OMERTA listens to these apps. By default, every version of Discord.", "Co ściszać": "What to duck", "Te aplikacje cichną, kiedy ktoś mówi.": "These apps get quieter when someone talks.", "Przeglądarki": "Browsers", "Dźwięk z nich włącza pauzę przy filmie. Heretic jest już na liście.": "Sound from these triggers Pause for videos. Heretic is already on the list.", "Wybierz z uruchomionych": "Pick from running apps", "Nic teraz nie gra – puść dźwięk i spróbuj jeszcze raz": "Nothing is playing right now – play some sound and try again", "Jak OMERTA startuje i wygląda.": "How OMERTA starts and looks.", "Uruchamianie": "Startup", "Start z Windowsem": "Start with Windows", "Startuje po cichu w zasobniku przy zegarze.": "Starts quietly in the tray next to the clock.", "Krzyżyk chowa do zasobnika": "Close button hides to tray", "Zamknąć do końca możesz z menu ikony w zasobniku.": "You can fully quit from the tray icon menu.", "Wygląd": "Appearance", "Efekt szkła": "Glass effect", "Przezroczyste, rozmyte tło (Windows 11). Zmiana działa po ponownym uruchomieniu.": "Transparent, blurred background (Windows 11). Takes effect after a restart.", "Język": "Language", "Wskazówka": "Tip", "W Discordzie wyłącz Ustawienia → Głos i wideo → Tłumienie (Attenuation), żeby Discord i OMERTA nie ściszały muzyki naraz.": "In Discord, turn off Settings → Voice & Video → Attenuation, so Discord and OMERTA don't both duck the music.", "OMERTA %s  ·  ustawienia i log: %%APPDATA%%\\%s": "OMERTA %s  ·  settings and log: %%APPDATA%%\\%s", "Włączony": "On", "Wszystkie moduły działają": "All modules are running", "Muzyka gra bez zmian": "Music plays unchanged", "Głośność Spotify": "Spotify volume", "Nie widzę Spotify": "Can't find Spotify", "Włącz go i spróbuj jeszcze raz": "Open it and try again", "Tytuł utworu": "Track title", "Wykonawca": "Artist", "Działam dalej w tle. Ikona jest w zasobniku przy zegarze.": "Still running in the background. The icon is in the tray next to the clock.", "Przełącznik w menu po lewej włącza wszystko z powrotem.": "The switch in the left menu turns everything back on.", "Leci film": "Video playing", "Spotify czeka na pauzie, aż w przeglądarce będzie cicho.": "Spotify waits on pause until the browser goes quiet.", "Czekam na Discorda": "Waiting for Discord", "Wejdź na kanał głosowy, a resztę zrobię sam.": "Join a voice channel and I'll handle the rest.", "Czekam na Spotify": "Waiting for Spotify", "Puść cokolwiek, a od razu złapię.": "Play anything and I'll pick it up right away.", "Ktoś mówi": "Someone's talking", "Muzyka ściszona do %d%%.": "Music ducked to %d%%.", "Spotify nie przekroczy %d%% do %02d:00.": "Spotify stays below %d%% until %02d:00.", "Ściszanie wyłączone": "Ducking is off", "Włączysz je w module Cisza, gdy ktoś mówi.": "Turn it on in the Quiet when someone talks module.", "Cisza w eterze": "All quiet", "Muzyka gra normalnie. Słucham Discorda.": "Music plays normally. Listening to Discord.", "TERAZ GRA": "NOW PLAYING", "MODUŁY": "MODULES", "Język  ·  Language": "Language  ·  Język", "OMERTA 2.3  ·  ustawienia i log: %APPDATA%\\OMERTA": "OMERTA 2.3  ·  settings and log: %APPDATA%\\OMERTA"};
-const T=x=>S.lang==='en'?EN[x]||x:x;
-const G={home:'<rect x="1.800" y="1.800" width="6.100" height="6.100" rx="1.400"/><rect x="10.100" y="1.800" width="6.100" height="6.100" rx="1.400"/><rect x="1.800" y="10.100" width="6.100" height="6.100" rx="1.400"/><rect x="10.100" y="10.100" width="6.100" height="6.100" rx="1.400"/>',
-modules:'<path d="M1.800 4h14.400M1.800 9h14.400M1.800 14h14.400"/><g fill="currentColor"><circle cx="5.400" cy="4" r="1.300"/><circle cx="12.200" cy="9" r="1.300"/><circle cx="5.400" cy="14" r="1.300"/></g>',
-apps:'<rect x="1.400" y="2.500" width="15.200" height="13" rx="2.200"/><path d="M1.400 6.500h15.200M4.300 10h5.800M4.300 12.600h8.700"/>',
-gear:'<circle cx="9" cy="9" r="2.900"/><path d="M14.400 9h2.200M1.400 9h2.200M9 1.400v2.200M9 14.400v2.200M12.800 5.200l1.600-1.600M3.600 14.400l1.600-1.600M5.200 5.200L3.600 3.600M14.400 14.400l-1.600-1.600"/>',
-duck:'<path d="M4.500 5.900v6.200M9 3.200v11.600M13.500 5v8M2.200 15.800L15.800 2.200"/>',
-pause:'<rect x="1.400" y="3.600" width="15.200" height="10.800" rx="1.800"/><path d="M7.200 6.700v4.600M10.800 6.700v4.600"/>',
-toast:'<circle cx="4.500" cy="13.100" r="2.700"/><path d="M7.200 13.100V2.200l8.100 2.300M11.200 8.600h5M11.200 11.900h3.600"/>',
-keys:'<rect x="1.100" y="4" width="15.800" height="10" rx="2.200"/><path d="M5 7.900h.01M9 7.900h.01M13 7.900h.01M5.400 11.300h7.200"/>',
-night:'<path d="M9 2.200a6.800 6.800 0 1 0 6.800 6.800 6.300 6.300 0 0 1-9-5.600A6.800 6.800 0 0 1 9 2.200z"/>'};
-const g=k=>`<svg class="g" viewBox="0 0 18 18" aria-hidden="true">${G[k]}</svg>`;
-const M=[['duck_enabled','duck','Cisza, gdy ktoś mówi','Spotify cichnie na głos z Discorda i wraca po zdaniu.'],['pause_enabled','pause','Pauza przy filmie','Film albo stream w przeglądarce zatrzymuje muzykę.'],['toast_enabled','toast','Teraz gra','Szklane powiadomienie z tytułem przy każdej zmianie utworu.'],['hotkeys_enabled','keys','Skróty muzyki','Pauza, następny i głośność z klawiatury, też w grze.'],['night_enabled','night','Tryb nocny','Nocą Spotify nie przekroczy ustawionej głośności.']];
-const tg=(k,l,on)=>`<button class="tg" type="button" role="switch" ${k?`data-k="${k}"`:`aria-checked="${on}"`} aria-label="${l}"></button>`;
-const db=v=>v+' dB',ms=v=>v+' ms',pc=v=>v+'%',sc=v=>(+v).toFixed(1)+' s',hh=v=>String(v).padStart(2,'0')+':00',F={db,ms,pc,sc,hh};
-const sl=(k,t,lo,hi,f,st=1,h='')=>`<div class="sl"><label for="s-${k}">${t}<output id="o-${k}"></output></label><input type="range" id="s-${k}" data-s="${k}" data-f="${f}" min="${lo}" max="${hi}" step="${st}" value="${S[k]}">${h?`<div class="hint">${h}</div>`:''}</div>`;
-const ck=t=>`<label class="ck"><input type="checkbox" checked>${t}</label>`;
-const card=(k,t,d,b)=>`<div class="card cd" ${k?`id="c-${k}"`:''}><div class="h"><div><b>${t}</b>${d?`<p>${d}</p>`:''}</div>${k?tg(k,t):''}</div>${b?`<div class="b" ${k?`data-b="${k}"`:''}>${b}</div>`:''}</div>`;
-const seg=(n,o,v)=>`<div class="seg" data-g="${n}">${o.map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
-const app=(t,d,v)=>card('',t,d,`<div class="ar"><input value="${v}" aria-label="${t}" spellcheck="false"><button class="gh pick" type="button" aria-expanded="false">Wybierz z uruchomionych</button><div class="mn" hidden></div></div>`);
-const row=(t,h)=>`<div><div class="rw">${t}${tg('',t,true)}</div><div class="hint">${h}</div></div>`;
-const PG=[['home','Przegląd',`<div class="hero"><div class="gl" id="gl"></div><canvas id="cv" aria-hidden="true"></canvas><div class="t"><b id="st"></b><span id="su"></span></div><div class="ring"><svg viewBox="0 0 66 66" fill="none" stroke-width="5" aria-hidden="true"><circle cx="33" cy="33" r="30" stroke="rgba(255,255,255,.094)"/><circle id="arc" cx="33" cy="33" r="30" stroke="#d5dade" stroke-linecap="round" stroke-dasharray="188.500"/></svg><b id="pct"></b><span>MUZYKA</span></div><div class="ft"><span><i></i>Discord</span><span><i></i>Spotify</span><em>przeciągnij linię, żeby zmienić próg</em></div></div><div class="stats"><div class="card stat"><b id="n1">0</b><span>ściszeń dziś</span></div><div class="card stat"><b id="n2">0 s</b><span>rozmów dziś</span></div><div class="card stat"><b>100%</b><span>twoja głośność Spotify</span></div></div><div class="sec">MODUŁY</div><div class="tiles">${M.map(([k,i,t,d])=>`<div class="card tile"><div class="bd" data-bd="${k}">${g(i)}</div><div class="tx"><button type="button" data-open="${k}">${t}</button><p>${d}</p></div>${tg(k,t)}</div>`).join('')}</div>`],
-['modules','Moduły',`<div class="hd"><b>Moduły</b><span>Każdy działa osobno. Włącz to, czego chcesz, resztę zostaw w spokoju.</span></div>`+
-card('duck_enabled',M[0][2],'Spotify cichnie, kiedy na Discordzie pojawia się głos, i wraca po zdaniu. Dźwięk Discorda zostaje nietknięty i bez opóźnienia.',sl('thr','Próg głosu',-66,-6,'db',1,'Niżej łapie cichszych ludzi, wyżej ignoruje szumy. To samo co linia na wykresie.')+sl('min','Odporność na trzaski',0,150,'ms',10,'Ile dźwięk musi trwać, żeby liczył się jako głos. Wyżej = spokojniej, niżej = szybciej.')+sl('lvl','Muzyka podczas rozmowy',0,60,'pc')+sl('hold','Przytrzymaj ciszę po słowach',150,2000,'ms',50)+sl('rel','Powrót muzyki',50,2000,'ms',50)+ck('Automatyczny próg: sam podnosi się ponad stały szum na kanale'))+
-card('pause_enabled',M[1][2],'Kiedy w przeglądarce gra dźwięk (YouTube, Twitch, film), Spotify staje, a po wszystkim rusza dalej. Jeśli sam puścisz muzykę, nie przeszkadza.',sl('pa','Pauzuj po',.5,6,'sc',.5)+sl('re','Wznów po ciszy',1,15,'sc',.5))+
-card('toast_enabled',M[2][2],'Przy każdej zmianie utworu w rogu ekranu na chwilę pojawia się szklane powiadomienie. Pokazuje też zmiany głośności ze skrótów.','<div><span style="color:var(--muted)">Róg ekranu</span>'+seg('corner',[['tl','Lewy górny'],['tr','Prawy górny'],['bl','Lewy dolny'],['br','Prawy dolny']],'br')+'</div>'+sl('ts','Jak długo widać',1.5,10,'sc',.5)+ck('Nie pokazuj, kiedy coś jest na pełnym ekranie (gra, film)')+'<button class="gh" id="ex" type="button">Pokaż przykład</button>')+
-card('hotkeys_enabled',M[3][2],'Działają w każdym programie, także w grze w oknie bez ramki. Sterują tylko Spotify.','<div><span style="color:var(--muted)">Klawisze modyfikujące</span>'+seg('mods',['Ctrl + Alt','Ctrl + Shift','Alt + Shift','Win + Alt'].map(x=>[x,x]),'Ctrl + Alt')+'</div><table class="kt" id="kt"></table>')+
-card('night_enabled',M[4][2],'W wybranych godzinach Spotify nie przekroczy ustawionej głośności. Rano wszystko wraca samo.',sl('nf','Od godziny',0,23,'hh')+sl('nt','Do godziny',0,23,'hh')+sl('nl','Maksymalna głośność',5,80,'pc'))],
-['apps','Aplikacje','<div class="hd"><b>Aplikacje</b><span>Skąd brać głos, co ściszać i które przeglądarki pauzują muzykę.</span></div>'+app('Skąd głos','Program słucha tych aplikacji. Domyślnie Discord we wszystkich wersjach.','Discord.exe, DiscordPTB.exe, DiscordCanary.exe')+app('Co ściszać','Te aplikacje cichną, kiedy ktoś mówi.','Spotify.exe')+app('Przeglądarki','Dźwięk z nich włącza pauzę przy filmie. Heretic jest już na liście.','Heretic.exe, QtWebEngineProcess.exe, chrome.exe, msedge.exe, brave.exe, firefox.exe, opera.exe')],
-['gear','Program','<div class="hd"><b>Program</b><span>Jak OMERTA startuje i wygląda.</span></div>'+card('','Uruchamianie','',row('Start z Windowsem','Startuje po cichu w zasobniku przy zegarze.')+'<div class="ln"></div>'+row('Krzyżyk chowa do zasobnika','Zamknąć do końca możesz z menu ikony w zasobniku.'))+card('','Wygląd','',row('Efekt szkła','Przezroczyste, rozmyte tło (Windows 11). Zmiana działa po ponownym uruchomieniu.'))+card('','Język  ·  Language','',seg('lang',[['pl','Polski'],['en','English']],'en'))+card('','Wskazówka','W Discordzie wyłącz Ustawienia → Głos i wideo → Tłumienie (Attenuation), żeby Discord i OMERTA nie ściszały muzyki naraz.')+'<div class="hint">OMERTA 2.3  ·  ustawienia i log: %APPDATA%\\OMERTA</div>']];
-$('navs').innerHTML=PG.map(([i,t],n)=>`<button class="nb" type="button" role="tab" id="t${n}" aria-controls="p${n}">${g(i)}${t}</button>`).join('');
-$('pages').innerHTML=PG.map((p,n)=>`<div class="pg" id="p${n}" role="tabpanel" aria-labelledby="t${n}">${p[2]}</div>`).join('');
-const go=n=>{PG.forEach((_,i)=>{$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n)});$('pages').scrollTop=0;if(!n){size();draw()}};
-PG.forEach((_,n)=>$('t'+n).onclick=()=>go(n));
-const TX=[];{const w=document.createTreeWalker($('win'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.data.trim();if(EN[k])TX.push([n,n.data,k])}}
-const AL=$$('#win [aria-label]').filter(e=>EN[e.getAttribute('aria-label')]).map(e=>[e,e.getAttribute('aria-label')]);
-function lang(){$('win').lang=S.lang;TX.forEach(([n,d,k])=>n.data=d.replace(k,T(k)));AL.forEach(([e,k])=>e.setAttribute('aria-label',T(k)));sync();draw()}
-function sync(){
-  $$('.tg[data-k]').forEach(b=>b.setAttribute('aria-checked',S[b.dataset.k]));
-  $$('[data-bd]').forEach(b=>b.classList.toggle('on',S[b.dataset.bd]));
-  $$('[data-b]').forEach(b=>b.hidden=!S[b.dataset.b]);
-  $('ml').textContent=T(S.enabled?'Aktywny':'Wstrzymany');$('ms').textContent=S.enabled?T('%d z %d modułów').replace('%d',M.filter(m=>S[m[0]]).length).replace('%d',5):T('nic nie zmieniam');
-  $('kt').innerHTML=[['Spacja','pauza / graj'],['→','następny utwór'],['←','poprzedni utwór'],['↑','głośniej o 5%'],['↓','ciszej o 5%'],['M','OMERTA wł. / wył.']].map(([k,w])=>`<tr><td>${S.mods}  +</td><td><b>${T(k)}</b></td><td>${T(w)}</td></tr>`).join('');
-  $$('[data-s]').forEach(i=>{i.value=S[i.dataset.s];i.style.setProperty('--p',(i.value-i.min)/(i.max-i.min)*100+'%');$('o-'+i.dataset.s).textContent=F[i.dataset.f](+i.value)});
-}
-$$('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k){S[k]=!S[k];sync()}else b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')});
-$$('[data-s]').forEach(i=>i.oninput=()=>{S[i.dataset.s]=+i.value;sync()});
-$$('[data-open]').forEach(b=>b.onclick=()=>{go(1);const c=$('c-'+b.dataset.open);$('pages').scrollTop=c.offsetTop-$('pages').offsetTop-40});
-let tt;const toast=()=>{const e=$('toast'),c=S.corner;e.style.cssText=`${c[0]==='t'?'top':'bottom'}:16px;${c[1]==='l'?'left':'right'}:16px`;e.innerHTML=`<div class="bd on">${g('toast')}</div><div><small>${T('TERAZ GRA')}</small><b>${T('Tytuł utworu')}</b><span>${T('Wykonawca')}</span></div>`;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),S.ts*1000)};
-$('ex').onclick=toast;
-$$('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[s.dataset.g]=b.dataset.v;[...s.children].forEach(x=>x.setAttribute('aria-pressed',x===b));sync();if(s.dataset.g==='corner')toast();if(s.dataset.g==='lang')lang()});
-$$('.pick').forEach(b=>{const m=b.nextElementSibling,i=b.previousElementSibling,list=()=>i.value.split(',').map(x=>x.trim()).filter(Boolean),has=n=>list().some(x=>x.toLowerCase()===n.toLowerCase()),fill=()=>m.innerHTML=['Chrome.exe','Discord.exe','Heretic.exe','Spotify.exe'].map(n=>`<button type="button" data-n="${n}">${has(n)?'✓ ':'  '}${n}</button>`).join(''),show=v=>{m.hidden=!v;b.setAttribute('aria-expanded',v)};
-  b.onclick=()=>{fill();show(m.hidden)};m.onclick=e=>{const n=e.target.dataset.n;if(!n)return;i.value=(has(n)?list().filter(x=>x.toLowerCase()!==n.toLowerCase()):[...list(),n]).join(', ');show(false)};
-  document.addEventListener('click',e=>{if(!b.parentNode.contains(e.target))show(false)})});
-
-// engine: 4 ms tick, as in AudioEngine._fast_loop
-let t=0,dbv=-64,gain=1,vis=1,glow=0,duck=false,above=0,last=-1e9,held=false,ducks=0,sec=0,smooth=-64,seen=true,hover=false,drag=false;
-const N=160,hist=Array(N).fill(-64),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const nz=x=>{const i=Math.floor(x),f=x-i,r=k=>{const s=Math.sin(k*127.1)*43758.5;return s-Math.floor(s)};return r(i)+(r(i+1)-r(i))*f*f*(3-2*f)};
-const auto=()=>!calm&&t%6500>2600&&t%6500<4600;
-function tick(){
-  t+=4;const talk=held||auto();
-  const want=talk?-31+17*Math.abs(Math.sin(t*.0098))+6*nz(t*.012):-100;
-  dbv+=(want-dbv)*(want>dbv?.2:.03);
-  const on=S.enabled&&S.duck_enabled,up=dbv>=S.thr;above=up?above+4:0;
-  if(on&&up&&(above>=S.min||duck)){if(!duck){duck=true;ducks++}last=t}
-  if(duck&&(!on||t-last>S.hold))duck=false;
-  const fl=S.lvl/100,to=duck?fl:1;
-  gain=gain>to?Math.max(to,gain-(1-fl)*4/8):Math.min(to,gain+(1-fl)*4/S.rel);
-  if(gain<fl)gain=Math.min(to,fl);
-  if(duck)sec+=.004;
-}
-const cv=$('cv'),c=cv.getContext('2d');let W=0,H=268;
-function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W)return;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
-const GT=112,GB=()=>H-44,Y=v=>GB()-(Math.max(-66,Math.min(-2,v))+66)/60*(GB()-GT);
-function push(){hist.push(dbv);hist.shift();vis+=(gain-vis)*.35;glow+=((duck?1:0)-glow)*(duck?.35:.06)}
-function draw(){
-  if(!W)return;c.clearRect(0,0,W,H);const L=20,R=W-20,st=(R-L)/(N-1),X=i=>L+i*st,ty=Y(S.thr);
-  c.strokeStyle='rgba(255,255,255,.047)';c.lineWidth=1;[-54,-42,-30,-18].forEach(v=>{c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke()});
-  const line=()=>{c.beginPath();c.moveTo(X(0),Y(hist[0]));for(let i=1;i<N;i++){const m=(X(i-1)+X(i))/2;c.bezierCurveTo(m,Y(hist[i-1]),m,Y(hist[i]),X(i),Y(hist[i]))}};
-  const part=(y,h,g0,g1,a,b,sk,lw)=>{c.save();c.beginPath();c.rect(L-2,y,R-L+4,h);c.clip();line();c.lineTo(R,GB());c.lineTo(L,GB());c.closePath();const gr=c.createLinearGradient(0,g0,0,g1);gr.addColorStop(0,a);gr.addColorStop(1,b);c.fillStyle=gr;c.fill();line();c.strokeStyle=sk;c.lineWidth=lw;c.stroke();c.restore()};
-  part(ty,GB()-ty+2,GT,GB(),'rgba(255,255,255,.118)','rgba(255,255,255,0)','rgba(255,255,255,.37)',1.4);
-  part(GT-30,ty-GT+30,GT,Math.max(ty,GT+1),'rgba(236,240,244,.59)','rgba(236,240,244,.137)','#f3f5f7',2);
-  const s=hover||drag;c.strokeStyle=`rgba(255,255,255,${s?.9:.55})`;c.lineWidth=s?1.6:1.2;c.setLineDash(s?[]:[5,5]);c.beginPath();c.moveTo(L,ty);c.lineTo(R,ty);c.stroke();c.setLineDash([]);
-  c.font='600 11px '+getComputedStyle(document.body).fontFamily;const lb=T('próg  %d dB').replace('%d',S.thr),tw=c.measureText(lb).width+18;
-  c.beginPath();c.roundRect(R-tw,ty-11,tw,22,11);c.fillStyle=s?'rgba(70,74,80,.96)':'rgba(22,23,26,.92)';c.fill();c.strokeStyle='rgba(255,255,255,.235)';c.lineWidth=1;c.stroke();c.fillStyle='#ececee';c.textAlign='center';c.textBaseline='middle';c.fillText(lb,R-tw/2,ty+.5);
-}
-function ui(){
-  const h=new Date().getHours(),{nf:a,nt:b}=S,night=S.night_enabled&&(a<b?h>=a&&h<b:a===b||h>=a||h<b);
-  const [x,y]=!S.enabled?['Wstrzymany','Przełącznik w menu po lewej włącza wszystko z powrotem.']:duck?['Ktoś mówi',T('Muzyka ściszona do %d%%.').replace('%d%%',S.lvl+'%')]:night?['Tryb nocny',T('Spotify nie przekroczy %d%% do %02d:00.').replace('%d%%',S.nl+'%').replace('%02d:00',hh(b))]:!S.duck_enabled?['Ściszanie wyłączone','Włączysz je w module Cisza, gdy ktoś mówi.']:['Cisza w eterze','Muzyka gra normalnie. Słucham Discorda.'];
-  const tx=T(x),ty=T(y);if($('st').textContent!==tx)$('st').textContent=tx;if($('su').textContent!==ty)$('su').textContent=ty;
-  $('pct').textContent=Math.round(vis*100)+'%';$('arc').style.strokeDashoffset=188.5*(1-vis);$('gl').style.opacity=.045+.1*glow;
-  $('n1').textContent=ducks;$('n2').textContent=sec>=60?Math.floor(sec/60)+' min':Math.floor(sec)+' s';
-}
-const at=e=>e.clientY-cv.getBoundingClientRect().top,set=y=>{S.thr=Math.round(Math.max(-66,Math.min(-6,-66+(GB()-y)/(GB()-GT)*60)));sync()};
-cv.onpointerdown=e=>{const y=at(e);if(y>GT-12&&y<GB()+12){drag=true;cv.setPointerCapture(e.pointerId);set(y)}};
-cv.onpointermove=e=>{const y=at(e);hover=Math.abs(y-Y(S.thr))<10;cv.style.cursor=hover||drag?'ns-resize':'pointer';if(drag)set(y)};
-cv.onpointerup=cv.onpointercancel=()=>{drag=false};cv.onpointerleave=()=>{hover=false};
-const tk=$('talk'),up=()=>{held=false};
-tk.onpointerdown=e=>{if(e.button)return;tk.setPointerCapture(e.pointerId);held=true;go(0)};
-['pointerup','pointercancel','lostpointercapture','blur','keyup'].forEach(x=>tk.addEventListener(x,up));
-tk.oncontextmenu=e=>e.preventDefault();tk.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!held)go(0);held=true}};
-addEventListener('blur',up);
-let pv=0,rest=0,f33=0;
-function frame(n){const dt=Math.min(n-pv,100);pv=n;
-  if(seen&&!document.hidden&&(!calm||held||gain<1||dbv>-95)){rest+=dt;while(rest>=4){rest-=4;tick();f33+=4;if(f33>=33){f33=0;push()}}draw()}else if(drag)draw();
-  ui();requestAnimationFrame(frame)}
-new IntersectionObserver(x=>{seen=x[0].isIntersecting}).observe(document.querySelector('.win'));
-addEventListener('resize',()=>{size();draw()});
-go(0);lang();for(let i=0;i<1500;i++){tick();if(i%8===0)push()}ducks=0;sec=0;draw();
-document.fonts&&document.fonts.ready.then(draw);
-requestAnimationFrame(n=>{pv=n;frame(n)});
-})();
-</script>
+<footer class="after"><div class="wrap">
+  <div class="row"><a href="#app">Try the app</a><a href="#modules">Modules</a><a href="https://github.com/kenixxi/omerta">GitHub</a><a href="/privacy.html">Privacy</a><a href="/">kenix.app</a></div>
+  <p>OMERTA is an independent project and is not endorsed by Spotify or Discord. Spotify and Discord are trademarks or registered trademarks of their respective owners.</p>
+</div></footer>
+<script src="window.js"></script>
+<script type="module" src="omerta.js"></script>
+<script src="/assets/js/site.js"></script>
 </body>
 </html>
