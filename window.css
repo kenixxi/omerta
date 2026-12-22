@@ -140,3 +140,7 @@ kbd{font:600 15px/1 'Public Sans';display:inline-block;padding:7px 10px;border-r
 .steps4 li::before{color:var(--clear)}
 @media(max-width:860px){.mods>div{grid-template-columns:1fr auto}.mods dd.what{grid-column:1/-1;grid-row:2}}
 @media(max-height:700px){.rail svg{height:60px}}
+
+/* browsers without 3D get a picture of the same slot */
+.no-gl .view{background-image:url(poster.jpg);background-position:70% 50%}
+@media(max-aspect-ratio:19/20),(max-width:700px){.no-gl .view{background-image:url(poster-tall.jpg);background-position:50% 0}}
