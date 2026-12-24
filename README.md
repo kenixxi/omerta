@@ -6,9 +6,9 @@
 
 ## Download
 
-[Download OMERTA](https://github.com/kenixxi/omerta/releases/latest/download/OMERTA.exe)
+[Download OMERTA](https://github.com/kenixxi/omerta/releases/latest/download/OMERTA-setup.exe)
 
-One file, nothing to install. Run `OMERTA.exe`.
+Run `OMERTA-setup.exe`. It needs no administrator rights.
 
 ---
 
